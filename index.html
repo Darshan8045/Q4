@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading List Tracker</title>
+    <style>
+        /* CSS Reset and General Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Body Styling */
+        body {
+            background: linear-gradient(to bottom, #8f8f8f, #a8a8a8);
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: block;
+        }
+
+        /* Header Styling */
+        .header {
+            background-color: rgb(38, 166, 154);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header-icon {
+            width: 80px;
+            height: 80px;
+            display: block;
+            margin: 0 auto 10px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+        }
+
+        /* Container Styling */
+        .container {
+            width: 80%;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        /* Form Styling */
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #26a69a;
+            outline: none;
+            box-shadow: 0 0 5px rgba(38, 166, 154, 0.3);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            background-color: #4f8a8b;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #de8a57;
+            transform: scale(1.05);
+        }
+
+        /* Error Message Styling */
+        .error-message {
+            color: rgb(231, 76, 60);
+            font-size: 14px;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Filter Dropdown Styling */
+        .filter-status {
+            padding: 10px;
+            border: 1px solid #26a69a;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-status:focus,
+        .filter-status:hover {
+            border-color: #86d8d0;
+            box-shadow: 0 0 5px rgba(38, 166, 154, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Book List Table */
+        .book-list {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .book-list th,
+        .book-list td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .book-list th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+
+        .book-list tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .no-books {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Status badges */
+        .status-read {
+            background-color: #4CAF50;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-unread {
+            background-color: #f44336;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* Footer Section */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background-color: #f5f5f5;
+            border-top: 1px solid #ddd;
+        }
+
+        .footer p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                margin: 10px auto;
+                padding: 15px;
+            }
+
+            .book-list {
+                font-size: 14px;
+            }
+
+            .book-list th,
+            .book-list td {
+                padding: 8px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'/%3E%3C/svg%3E" alt="Book Icon" class="header-icon">
+            <h1>Reading List Tracker</h1>
+            <p>Manage your reading adventures digitally</p>
+        </header>
+
+        <!-- Book Submission Form -->
+        <form id="book-form" class="form">
+            <div class="form-group">
+                <label for="title">Title:</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="author">Author:</label>
+                <input type="text" id="author" name="author" required>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Status:</label>
+                <select id="status" name="status" required>
+                    <option value="">Select Status</option>
+                    <option value="Read">Read</option>
+                    <option value="Unread">Unread</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="rating">Rating:</label>
+                <select id="rating" name="rating" required>
+                    <option value="">Select Rating</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Notes/Review:</label>
+                <textarea id="notes" name="notes" placeholder="Enter your thoughts or review of the book"></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Add Book</button>
+            <div id="form-error" class="error-message">Please fill out all fields.</div>
+        </form>
+
+        <!-- Book Filter Section -->
+        <div class="book-filter-section">
+            <select id="filter-status" class="filter-status">
+                <option value="All">All</option>
+                <option value="Read">Read</option>
+                <option value="Unread">Unread</option>
+            </select>
+        </div>
+
+        <!-- Book List Table -->
+        <div id="book-list-container">
+            <table class="book-list" id="books-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Status</th>
+                        <th>Rating</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="book-list">
+                    <tr>
+                        <td colspan="5" class="no-books">No books found.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <p>© 2025 ReadingList | All Rights Reserved</p>
+    </footer>
+
+    <script>
+        // JavaScript Functionality
+        class ReadingListTracker {
+            constructor() {
+                this.books = [];
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                // Form submission
+                document.getElementById('book-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleFormSubmission();
+                });
+
+                // Filter dropdown
+                document.getElementById('filter-status').addEventListener('change', (e) => {
+                    this.filterBooks(e.target.value);
+                });
+            }
+
+            handleFormSubmission() {
+                const formData = this.getFormData();
+                
+                if (this.validateForm(formData)) {
+                    this.addBook(formData);
+                    this.clearForm();
+                    this.hideErrorMessage();
+                    this.updateBooksList();
+                } else {
+                    this.showErrorMessage();
+                }
+            }
+
+            getFormData() {
+                return {
+                    title: document.getElementById('title').value.trim(),
+                    author: document.getElementById('author').value.trim(),
+                    status: document.getElementById('status').value,
+                    rating: document.getElementById('rating').value,
+                    notes: document.getElementById('notes').value.trim()
+                };
+            }
+
+            validateForm(data) {
+                return data.title && data.author && data.status && data.rating;
+            }
+
+            addBook(bookData) {
+                const book = {
+                    id: Date.now(),
+                    title: bookData.title,
+                    author: bookData.author,
+                    status: bookData.status,
+                    rating: parseInt(bookData.rating),
+                    notes: bookData.notes || 'No notes provided'
+                };
+                
+                this.books.push(book);
+            }
+
+            clearForm() {
+                document.getElementById('book-form').reset();
+            }
+
+            showErrorMessage() {
+                const errorElement = document.getElementById('form-error');
+                errorElement.style.display = 'block';
+                setTimeout(() => {
+                    errorElement.style.display = 'none';
+                }, 3000);
+            }
+
+            hideErrorMessage() {
+                document.getElementById('form-error').style.display = 'none';
+            }
+
+            updateBooksList(filteredBooks = null) {
+                const booksToShow = filteredBooks || this.books;
+                const tbody = document.getElementById('book-list');
+                
+                if (booksToShow.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="no-books">No books found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = booksToShow.map(book => `
+                    <tr>
+                        <td>${this.escapeHtml(book.title)}</td>
+                        <td>${this.escapeHtml(book.author)}</td>
+                        <td><span class="status-${book.status.toLowerCase()}">${book.status}</span></td>
+                        <td>${'⭐'.repeat(book.rating)} (${book.rating}/5)</td>
+                        <td>${this.escapeHtml(book.notes)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            filterBooks(status) {
+                let filteredBooks;
+                
+                if (status === 'All') {
+                    filteredBooks = this.books;
+                } else {
+                    filteredBooks = this.books.filter(book => book.status === status);
+                }
+                
+                this.updateBooksList(filteredBooks);
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new ReadingListTracker();
+        });
+    </script>
+</body>
+</html>
